@@ -7,7 +7,7 @@ namespace DroneSim
     [Serializable]
     public class WorldConfig
     {
-        public Vector3 spawnPoint = new Vector3(0f, 0.15f, 0f);
+        public Vector3 spawnPoint = new Vector3(0f, 0.05f, 0f);
         public float groundSize = 1000f; // meters, square
         public Color groundColor = new Color(0.35f, 0.45f, 0.3f);
     }
@@ -15,7 +15,32 @@ namespace DroneSim
     [Serializable]
     public class CameraConfig
     {
-        public Vector3 offset = new Vector3(0f, 1f, -2.5f); // relative to spawn point
+        public float chaseDistance = 2.5f;
+        public float chaseHeight = 0.8f;
+        public Vector3 fpvOffset = new Vector3(0f, 0.05f, 0.13f); // relative to the drone
+        public float fpvUptilt = 25f;                             // degrees
+        public float fpvHorizontalFov = 120f;                     // degrees
+        public Vector3 groundOffset = new Vector3(0f, 1.7f, -5f); // relative to spawn point
+    }
+
+    [Serializable]
+    public class DroneConfig
+    {
+        public float mass = 0.65f;          // kg
+        public float thrustToWeight = 5f;   // full throttle thrust / weight
+        public float idleThrottle = 0.04f;  // minimum throttle while armed
+        public float linearDrag = 0.05f;
+        public float quadraticDrag = 0.02f;
+        public float rateResponse = 40f;    // how fast rotation speed tracks the sticks (1/s)
+    }
+
+    // Betaflight rate parameters
+    [Serializable]
+    public class AxisRates
+    {
+        public float rcRate = 1f;
+        public float superRate = 0.3f;
+        public float expo = 0f;
     }
 
     [Serializable]
@@ -30,6 +55,10 @@ namespace DroneSim
         public WorldConfig world = new WorldConfig();
         public CameraConfig camera = new CameraConfig();
         public InputConfig input = new InputConfig();
+        public DroneConfig drone = new DroneConfig();
+        public AxisRates roll = new AxisRates();
+        public AxisRates pitch = new AxisRates();
+        public AxisRates yaw = new AxisRates();
 
         public static SimConfig Current { get; private set; } = new SimConfig();
 

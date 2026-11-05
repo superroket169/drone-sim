@@ -10,6 +10,14 @@ namespace DroneSim
         public float Pitch { get; private set; }    // -1..1
         public float Roll { get; private set; }     // -1..1
 
+        // True only in the frame of the key press, so read these from Update, not FixedUpdate.
+        public bool ArmPressed => arm.WasPressedThisFrame();
+        public bool ResetPressed => reset.WasPressedThisFrame();
+        public bool NextCameraPressed => nextCamera.WasPressedThisFrame();
+
+        InputAction arm;
+        InputAction reset;
+        InputAction nextCamera;
         InputAction throttleAxis;
         InputAction yawAxis;
         InputAction pitchAxis;
@@ -24,6 +32,14 @@ namespace DroneSim
             pitchAxis = CreateAxis("Pitch", "<Keyboard>/downArrow", "<Keyboard>/upArrow");
             rollAxis = CreateAxis("Roll", "<Keyboard>/leftArrow", "<Keyboard>/rightArrow");
             reloadConfig = new InputAction("ReloadConfig", InputActionType.Button, "<Keyboard>/f5");
+            arm = new InputAction("Arm", InputActionType.Button, "<Keyboard>/space");
+            reset = new InputAction("Reset", InputActionType.Button, "<Keyboard>/r");
+            nextCamera = new InputAction("NextCamera", InputActionType.Button, "<Keyboard>/c");
+        }
+
+        public void ResetThrottle()
+        {
+            Throttle = 0f;
         }
 
         static InputAction CreateAxis(string name, string negative, string positive)
@@ -42,6 +58,9 @@ namespace DroneSim
             pitchAxis.Enable();
             rollAxis.Enable();
             reloadConfig.Enable();
+            arm.Enable();
+            reset.Enable();
+            nextCamera.Enable();
         }
 
         void OnDisable()
@@ -51,6 +70,9 @@ namespace DroneSim
             pitchAxis.Disable();
             rollAxis.Disable();
             reloadConfig.Disable();
+            arm.Disable();
+            reset.Disable();
+            nextCamera.Disable();
         }
 
         void OnDestroy()
@@ -60,6 +82,9 @@ namespace DroneSim
             pitchAxis.Dispose();
             rollAxis.Dispose();
             reloadConfig.Dispose();
+            arm.Dispose();
+            reset.Dispose();
+            nextCamera.Dispose();
         }
 
         void Update()

@@ -10,9 +10,8 @@ namespace DroneSim
             SimConfig.Reload();
             EnsureLight();
             CreateGround();
-            Transform placeholder = CreatePlaceholderDrone();
-            placeholder.gameObject.AddComponent<DroneInput>();
-            SetupCamera(placeholder);
+            GameObject drone = CreateDrone();
+            SetupCamera(drone);
         }
 
         static void EnsureLight()
@@ -41,18 +40,39 @@ namespace DroneSim
             ground.GetComponent<Renderer>().material.color = world.groundColor;
         }
 
-        // TODO: replace with the real drone in the physics stage.
-        static Transform CreatePlaceholderDrone()
+        // TODO: replace the boxes with a low-poly model.
+        static GameObject CreateDrone()
         {
-            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cube.name = "Drone";
-            cube.transform.position = SimConfig.Current.world.spawnPoint;
-            cube.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
-            cube.GetComponent<Renderer>().material.color = new Color(0.9f, 0.3f, 0.2f);
-            return cube.transform;
+            Vector3 bodySize = new Vector3(0.25f, 0.06f, 0.25f);
+
+            var drone = new GameObject("Drone");
+            drone.transform.position = SimConfig.Current.world.spawnPoint;
+            drone.AddComponent<BoxCollider>().size = bodySize;
+
+            CreateDronePart(drone.transform, "Body", bodySize, Vector3.zero, new Color(0.9f, 0.3f, 0.2f));
+            CreateDronePart(drone.transform, "FrontMarker", new Vector3(0.08f, 0.02f, 0.04f), new Vector3(0f, 0.04f, 0.1f), Color.yellow);
+
+            drone.AddComponent<Rigidbody>();
+            drone.AddComponent<DroneInput>();
+            drone.AddComponent<DroneController>();
+            return drone;
         }
 
-        static void SetupCamera(Transform target)
+        static void CreateDronePart(Transform parent, string name, Vector3 size, Vector3 localPosition, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+
+            // Destroy would wait until the end of the frame and the box would join the drone's rigidbody until then.
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = size;
+            part.GetComponent<Renderer>().material.color = color;
+        }
+
+        static void SetupCamera(GameObject drone)
         {
             Camera cam = Camera.main;
             if (cam == null)
@@ -63,8 +83,7 @@ namespace DroneSim
             }
 
             cam.nearClipPlane = 0.05f;
-            cam.transform.position = target.position + SimConfig.Current.camera.offset;
-            cam.transform.LookAt(target);
+            cam.gameObject.AddComponent<DroneCamera>().Init(drone.transform, drone.GetComponent<DroneInput>());
         }
     }
 }

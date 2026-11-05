@@ -1,26 +1,29 @@
 {
     "world": {
-        "spawnPoint": {
-            "x": 0.0,
-            "y": 0.15000000596046449,
-            "z": 0.0
-        },
+        "spawnPoint": { "x": 0.0, "y": 0.05, "z": 0.0 },
         "groundSize": 1000.0,
-        "groundColor": {
-            "r": 0.3499999940395355,
-            "g": 0.44999998807907107,
-            "b": 0.30000001192092898,
-            "a": 1.0
-        }
+        "groundColor": { "r": 0.35, "g": 0.45, "b": 0.3, "a": 1.0 }
     },
     "camera": {
-        "offset": {
-            "x": 0.0,
-            "y": 1.0,
-            "z": -2.5
-        }
+        "chaseDistance": 2.5,
+        "chaseHeight": 0.8,
+        "fpvOffset": { "x": 0.0, "y": 0.05, "z": 0.13 },
+        "fpvUptilt": 25.0,
+        "fpvHorizontalFov": 120.0,
+        "groundOffset": { "x": 0.0, "y": 1.7, "z": -5.0 }
     },
     "input": {
-        "keyboardThrottleRate": 0.800000011920929
-    }
+        "keyboardThrottleRate": 0.8
+    },
+    "drone": {
+        "mass": 0.65,
+        "thrustToWeight": 5.0,
+        "idleThrottle": 0.04,
+        "linearDrag": 0.05,
+        "quadraticDrag": 0.02,
+        "rateResponse": 40.0
+    },
+    "roll": { "rcRate": 1.0, "superRate": 0.3, "expo": 0.0 },
+    "pitch": { "rcRate": 1.0, "superRate": 0.3, "expo": 0.0 },
+    "yaw": { "rcRate": 1.0, "superRate": 0.3, "expo": 0.0 }
 }
