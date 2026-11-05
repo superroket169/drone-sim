@@ -19,10 +19,12 @@ namespace DroneSim
         InputAction reset;
         InputAction nextCamera;
         InputAction throttleAxis;
+        InputAction throttleStick;
         InputAction yawAxis;
         InputAction pitchAxis;
         InputAction rollAxis;
         InputAction reloadConfig;
+        float keyboardThrottle;
 
         void Awake()
         {
@@ -35,10 +37,19 @@ namespace DroneSim
             arm = new InputAction("Arm", InputActionType.Button, "<Keyboard>/space");
             reset = new InputAction("Reset", InputActionType.Button, "<Keyboard>/r");
             nextCamera = new InputAction("NextCamera", InputActionType.Button, "<Keyboard>/c");
+
+            throttleStick = new InputAction("ThrottleStick", InputActionType.Value, "<Gamepad>/leftStick/y");
+            yawAxis.AddBinding("<Gamepad>/leftStick/x");
+            pitchAxis.AddBinding("<Gamepad>/rightStick/y");
+            rollAxis.AddBinding("<Gamepad>/rightStick/x");
+            arm.AddBinding("<Gamepad>/rightShoulder");
+            reset.AddBinding("<Gamepad>/start");
+            nextCamera.AddBinding("<Gamepad>/buttonNorth");
         }
 
         public void ResetThrottle()
         {
+            keyboardThrottle = 0f;
             Throttle = 0f;
         }
 
@@ -54,6 +65,7 @@ namespace DroneSim
         void OnEnable()
         {
             throttleAxis.Enable();
+            throttleStick.Enable();
             yawAxis.Enable();
             pitchAxis.Enable();
             rollAxis.Enable();
@@ -66,6 +78,7 @@ namespace DroneSim
         void OnDisable()
         {
             throttleAxis.Disable();
+            throttleStick.Disable();
             yawAxis.Disable();
             pitchAxis.Disable();
             rollAxis.Disable();
@@ -78,6 +91,7 @@ namespace DroneSim
         void OnDestroy()
         {
             throttleAxis.Dispose();
+            throttleStick.Dispose();
             yawAxis.Dispose();
             pitchAxis.Dispose();
             rollAxis.Dispose();
@@ -94,7 +108,11 @@ namespace DroneSim
 
             // W/S move the throttle and it stays put on release, like a non-centering throttle stick.
             float change = throttleAxis.ReadValue<float>() * SimConfig.Current.input.keyboardThrottleRate * Time.deltaTime;
-            Throttle = Mathf.Clamp01(Throttle + change);
+            keyboardThrottle = Mathf.Clamp01(keyboardThrottle + change);
+
+            // The gamepad stick springs back to center, so center is zero throttle and only the upper half is used.
+            float stickThrottle = Mathf.Max(0f, throttleStick.ReadValue<float>());
+            Throttle = Mathf.Max(keyboardThrottle, stickThrottle);
 
             Yaw = yawAxis.ReadValue<float>();
             Pitch = pitchAxis.ReadValue<float>();
