@@ -11,6 +11,7 @@ namespace DroneSim
             EnsureLight();
             CreateGround();
             Transform placeholder = CreatePlaceholderDrone();
+            placeholder.gameObject.AddComponent<DroneInput>();
             SetupCamera(placeholder);
         }
 

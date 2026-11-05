@@ -19,10 +19,17 @@ namespace DroneSim
     }
 
     [Serializable]
+    public class InputConfig
+    {
+        public float keyboardThrottleRate = 0.8f; // throttle change per second
+    }
+
+    [Serializable]
     public class SimConfig
     {
         public WorldConfig world = new WorldConfig();
         public CameraConfig camera = new CameraConfig();
+        public InputConfig input = new InputConfig();
 
         public static SimConfig Current { get; private set; } = new SimConfig();
 
