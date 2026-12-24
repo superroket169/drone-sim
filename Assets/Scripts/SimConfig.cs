@@ -26,12 +26,18 @@ namespace DroneSim
     [Serializable]
     public class DroneConfig
     {
-        public float mass = 0.65f;          // kg
-        public float thrustToWeight = 5f;   // full throttle thrust / weight
-        public float idleThrottle = 0.04f;  // minimum throttle while armed
+        // Vectors are in body axes: x pitch, y yaw, z roll.
+        public float mass = 0.65f;                                     // kg
+        public Vector3 inertia = new Vector3(0.003f, 0.005f, 0.003f);  // kg·m²
+        public float armLength = 0.11f;                                // m, center to each motor (X frame)
+        public float thrustToWeight = 5f;                              // all motors at full / weight
+        public float thrustExponent = 2f;                              // motor thrust ∝ command^exponent, 1 is linear
+        public float idleThrottle = 0.04f;                             // minimum motor command while armed
+        public float yawTorquePerThrust = 0.015f;                      // prop drag torque per newton of thrust (N·m/N)
+        public float motorTimeConstant = 0.03f;                        // s, motor spin-up lag, 0 is instant
         public float linearDrag = 0.05f;
         public float quadraticDrag = 0.02f;
-        public float rateResponse = 40f;    // how fast rotation speed tracks the sticks (1/s)
+        public Vector3 rateGain = new Vector3(40f, 20f, 40f);          // 1/s, how fast rotation speed tracks the sticks
     }
 
     // Betaflight rate parameters
@@ -46,7 +52,7 @@ namespace DroneSim
     [Serializable]
     public class InputConfig
     {
-        public float keyboardThrottleRate = 0.8f; // throttle change per second
+        public float keyboardThrottleRate = 0.4f; // throttle change per second
     }
 
     [Serializable]
