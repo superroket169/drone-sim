@@ -14,6 +14,8 @@ namespace DroneSim
         const float ChaseSmoothTime = 0.15f;
         const float DefaultFov = 60f;
 
+        [SerializeField] DroneController droneController;
+
         Transform drone;
         DroneInput input;
         Camera cam;
@@ -21,10 +23,10 @@ namespace DroneSim
         Vector3 chaseForward = Vector3.forward;
         Vector3 chaseVelocity;
 
-        public void Init(Transform droneTransform, DroneInput droneInput)
+        void Start()
         {
-            drone = droneTransform;
-            input = droneInput;
+            drone = droneController.transform;
+            input = droneController.GetComponent<DroneInput>();
             cam = GetComponent<Camera>();
             SetCameraMode(CameraMode.Chase);
         }
@@ -71,7 +73,7 @@ namespace DroneSim
                     break;
 
                 case CameraMode.Ground:
-                    transform.position = SimConfig.Current.world.spawnPoint + config.groundOffset;
+                    transform.position = droneController.SpawnPoint + config.groundOffset;
                     transform.LookAt(drone);
                     cam.fieldOfView = DefaultFov;
                     break;

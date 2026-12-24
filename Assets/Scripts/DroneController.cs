@@ -20,6 +20,11 @@ namespace DroneSim
 
         public bool Armed { get; private set; }
 
+        // Where the drone was placed in the scene. Reset returns here.
+        public Vector3 SpawnPoint { get; private set; }
+
+        Quaternion spawnRotation;
+
         Rigidbody body;
         DroneInput input;
 
@@ -31,6 +36,8 @@ namespace DroneSim
         {
             body = GetComponent<Rigidbody>();
             input = GetComponent<DroneInput>();
+            SpawnPoint = transform.position;
+            spawnRotation = transform.rotation;
 
             Time.fixedDeltaTime = 1f / PhysicsRate;
             body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -212,10 +219,9 @@ namespace DroneSim
             body.angularVelocity = Vector3.zero;
 
             // Interpolation keeps its own pose, so teleport the rigidbody as well as the transform.
-            Vector3 spawnPoint = SimConfig.Current.world.spawnPoint;
-            body.position = spawnPoint;
-            body.rotation = Quaternion.identity;
-            transform.SetPositionAndRotation(spawnPoint, Quaternion.identity);
+            body.position = SpawnPoint;
+            body.rotation = spawnRotation;
+            transform.SetPositionAndRotation(SpawnPoint, spawnRotation);
         }
 
         // TODO: remove when the UI Toolkit OSD is added.

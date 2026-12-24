@@ -5,14 +5,6 @@ using UnityEngine;
 namespace DroneSim
 {
     [Serializable]
-    public class WorldConfig
-    {
-        public Vector3 spawnPoint = new Vector3(0f, 0.05f, 0f);
-        public float groundSize = 1000f; // meters, square
-        public Color groundColor = new Color(0.35f, 0.45f, 0.3f);
-    }
-
-    [Serializable]
     public class CameraConfig
     {
         public float chaseDistance = 2.5f;
@@ -58,7 +50,6 @@ namespace DroneSim
     [Serializable]
     public class SimConfig
     {
-        public WorldConfig world = new WorldConfig();
         public CameraConfig camera = new CameraConfig();
         public InputConfig input = new InputConfig();
         public DroneConfig drone = new DroneConfig();
@@ -70,6 +61,8 @@ namespace DroneSim
 
         static string FilePath => Path.Combine(Application.streamingAssetsPath, "config.json");
 
+        // Runs before any Awake in the scene, so components never see the defaults by accident.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Reload()
         {
             if (!File.Exists(FilePath))
